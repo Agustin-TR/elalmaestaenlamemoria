@@ -232,9 +232,15 @@ export default {
                 }
             });
 
+            const activeItem = items[closestIndex];
+            const activeItemData = this.itemsData[closestIndex];
+            const activeItemRect = activeItem.getBoundingClientRect();
+            this.detalle.text = activeItemData.detalle.replace(/\\n/g, '\n');
+            this.detalle.top = `${activeItemRect.bottom + 15}px`;
+            this.detalle.isVisible = Boolean(this.detalle.text);
+
             if (closestIndex !== this.activeItemIndex) {
                 this.activeItemIndex = closestIndex;
-                this.detalle.isVisible = false;
 
                 // Carga segura del fondo (decodifica antes de aplicar)
                 this.loadAndSetBackground(closestIndex);
@@ -245,8 +251,6 @@ export default {
         },
 
         handleScroll() {
-            this.detalle.isVisible = false;
-
             if (!this.scrollHandler) {
                 this.scrollHandler = requestAnimationFrame(() => {
                     this.updateActiveItem();
@@ -257,23 +261,9 @@ export default {
 
         handleItemClick(event, itemIndex) {
             const itemEl = event.currentTarget;
-            const itemData = this.itemsData[itemIndex];
 
             if (itemIndex !== this.activeItemIndex) {
                 this.scrollToItem(itemEl);
-                this.detalle.isVisible = false;
-                return;
-            }
-
-            const rect = itemEl.getBoundingClientRect();
-            const newText = itemData.detalle.replace(/\\n/g, '\n');
-
-            if (this.detalle.isVisible && this.detalle.text === newText) {
-                this.detalle.isVisible = false;
-            } else {
-                this.detalle.text = newText;
-                this.detalle.top = `${rect.bottom + 15}px`;
-                this.detalle.isVisible = true;
             }
         },
 
@@ -323,8 +313,6 @@ export default {
             const clickedItem = event.target.closest('#itemList li');
             if (clickedItem && this.itemRefs[this.activeItemIndex] === clickedItem) return;
 
-            this.detalle.isVisible = false;
-
             const activeItemEl = this.itemRefs[this.activeItemIndex] || this.findClosestToCenter();
             let nextItem = null;
 
@@ -348,7 +336,6 @@ export default {
                 top: 0,
                 behavior: 'smooth'
             });
-            this.detalle.isVisible = false;
         },
         comprar() {
             this.openPaymentModal('printed');
